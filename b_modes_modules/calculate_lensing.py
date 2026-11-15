@@ -71,7 +71,7 @@ def simpson_weights(x):
 
 def lensing_int(theta, phi, chi_s, lens_spec: LensSpec, filepaths: FilePaths,
                 cosmology: CosmologySpec = CosmologySpec(), *,
-                alms_from_stored=False, nthreads=os.cpu_count()):
+                nthreads=os.cpu_count()):
     '''
     theta, phi, chi_s : array of floats, all of length ngal
     '''
@@ -113,11 +113,7 @@ def lensing_int(theta, phi, chi_s, lens_spec: LensSpec, filepaths: FilePaths,
 
     for sh in tqdm(range(len(chis))):
         window_func_weights_delta_angle = np.maximum(1.0 - chis[sh] / chi_s, 0.0) # (ngal,)
-        if alms_from_stored:
-            grav_pot_alms = gen_pot_alms.get_stored_alms(sh=sh, filepaths=filepaths)
-        else:
-            _, grav_pot_alms = gen_pot_alms.pot_der_alms_from_FLAMINGO_per_shell(
-                sh=sh, lens_spec=lens_spec, filepaths=filepaths, cosmology=cosmology)
+        grav_pot_alms = gen_pot_alms.get_stored_alms(sh=sh, filepaths=filepaths)
 
         gradalms, kappaalms, gammaEalms, Falms, Galms = gen_pot_alms.derived_alms_from_potential(grav_pot_alms, lmax_full)
 
@@ -198,7 +194,7 @@ def lensing_int(theta, phi, chi_s, lens_spec: LensSpec, filepaths: FilePaths,
 
 def lens_catalogue(lens_spec: LensSpec, filepaths: FilePaths,
                    cosmology: CosmologySpec = CosmologySpec(), *,
-                   alms_from_stored=False, nthreads=os.cpu_count(), batch_size=200_000):
+                   nthreads=os.cpu_count(), batch_size=200_000):
     '''
     batch_size gives balance between compute time and ram usage. 
     compute time stays roughly 26 minutes for up to 1e7 gals.
@@ -230,8 +226,7 @@ def lens_catalogue(lens_spec: LensSpec, filepaths: FilePaths,
             radius[sl], 
             lens_spec=lens_spec, 
             filepaths=filepaths,
-            cosmology=cosmology, 
-            alms_from_stored=alms_from_stored, 
+            cosmology=cosmology,
             nthreads=nthreads
         )
 

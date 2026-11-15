@@ -67,10 +67,9 @@ def grav_pot_alms_from_kappa(kappa_alms):
 def pot_der_alms_from_FLAMINGO_per_shell(sh, lens_spec: LensSpec, filepaths: FilePaths, cosmology: CosmologySpec):
     lmax = 2 * lens_spec.nside_output
 
-    shell_file = h5py.File(filepaths.MASS_MAP / f"map_{sh}.hdf5", "r")
-    mass_map = shell_file["total_mass"][:].astype(np.float32)
-    chi_centr = 0.5 * (shell_file["shell_info"].attrs["comoving_inner_radius"][0] + shell_file["shell_info"].attrs["comoving_outer_radius"][0])
-    shell_file.close()
+    chi_centr = get_shell_chi(sh, filepaths)
+    with h5py.File(filepaths.MASS_MAP / f"map_{sh}.hdf5", "r") as shell_file:
+        mass_map = shell_file["total_mass"][:].astype(np.float32)
 
     return chi_centr, matter_to_grav_pot_alms(mass_map, chi_centr, lmax, cosmology)
 

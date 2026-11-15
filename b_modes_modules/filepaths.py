@@ -42,8 +42,36 @@ class FilePaths:
         return DATA_ROOT / self.BOX_NAME / "soap"
 
     @property
+    def SNAPSHOTS(self) -> Path:
+        return DATA_ROOT / self.BOX_NAME / "snapshots"
+
+    @property
+    def PARTICLES(self) -> Path:
+        '''Positions and masses from the 1% downsampled particle snapshots, one folder per snapshot.'''
+        return DATA_ROOT / self.BOX_NAME / "particles"
+
+    @property
+    def DENSITY_GRIDS(self) -> Path:
+        return DATA_ROOT / self.BOX_NAME / "density_grids"
+
+    @property
+    def MEASURE_IA_RESULTS(self) -> Path:
+        return DATA_ROOT / self.BOX_NAME / "measure_ia_results"
+
+    @property
+    def SHAPE_POOL(self) -> Path:
+        '''Pool of real stellar shape tensors (one SOAP snapshot, particle-count
+        cut already applied) used to bootstrap-sample mock intrinsic galaxy
+        shapes. Box-level, like SOAP -- not tied to any one observer.'''
+        return DATA_ROOT / self.BOX_NAME / "shape_pool.hdf5"
+
+    @property
     def SHELLS_RESOLVED(self) -> Path:
         return self.DATA / "shells_resolved.hdf5"
+    
+    @property
+    def SHELLS_NOISE(self) -> Path:
+        return self.DATA / "shells_noise.hdf5"
 
     @property
     def SHELLS_RESOLVED_PARTS(self) -> Path:
@@ -58,10 +86,6 @@ class FilePaths:
         return self.DATA / f"mass_maps_{NSIDE_MASS_MAPS}"
 
     @property
-    def POT_DER_MAPS(self) -> Path:
-        return self.DATA / f"pot_der_maps_{NSIDE_MASS_MAPS}"
-
-    @property
     def POT_DER_ALMS(self) -> Path:
         return self.DATA / f"pot_der_alms_{NSIDE_MASS_MAPS}"
 
@@ -72,10 +96,6 @@ class FilePaths:
     @property
     def LENSED_SHELLS(self) -> Path:
         return self.DATA / f"shells_lensed_{NSIDE_MASS_MAPS}.hdf5"
-
-    @property
-    def CONVOLVED_ZS(self) -> Path:
-        return self.DATA / "convolved_zs.hdf5"
 
     @staticmethod
     def SHELL_NAME(i: int) -> str:

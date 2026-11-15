@@ -47,7 +47,6 @@ for lc in range(FIRST_LC, LAST_LC + 1):
     process_resolved_subhalos(filepaths, lens_spec, lc)
 
     print(f"=== observer {lc}: deleting mass maps ===")
-    shutil.rmtree(filepaths.RAW_LIGHTCONE, ignore_errors=True)
     shutil.rmtree(filepaths.MASS_MAP, ignore_errors=True)
 
     print(f"=== observer {lc}: done ===")

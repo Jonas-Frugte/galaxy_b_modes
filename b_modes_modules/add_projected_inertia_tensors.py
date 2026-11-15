@@ -31,15 +31,42 @@ FIELDS_SOAP_TENSOR = {
 ALL_FIELDS = list(FIELDS_SOAP_TENSOR.values()) + list(FIELDS_SOAP.values()) + list(FIELDS_LIGHTCONE.values())
 
 
-def project_tensors(tensors, halo_coords, origin=np.array([0, 0, 0])):
-    # tensors: (ngal, 6) packed symmetric inertia tensors; halo_coords: (ngal, 3)
+def compute_projection_geometry(halo_coords, origin=np.array([0, 0, 0])):
+    """The part of project_tensors that depends only on sky position, not on
+    the tensors themselves -- split out so it can be computed once and reused
+    across many different sets of tensors at the same positions (e.g. many
+    mock noise realizations at the same galaxy positions), instead of being
+    redone from scratch every time."""
+    ngal = len(halo_coords)
+
+    difference = np.asarray(halo_coords, dtype=float) - origin
+    los = difference / np.linalg.norm(difference, axis=1)[:, np.newaxis]
+
+    # phi_hat = z_hat x los, written out so we skip building a (ngal, 3) z_hat
+    phi_hat = np.zeros((ngal, 3))
+    phi_hat[:, 0] = -los[:, 1]
+    phi_hat[:, 1] = los[:, 0]
+    phi_hat_size = np.linalg.norm(phi_hat, axis=1)
+
+    # phi_hat_size == 0 = object on the pole axis, e_phi undefined
+    geom_bad = phi_hat_size == 0
+    phi_hat /= np.where(geom_bad, 1.0, phi_hat_size)[:, np.newaxis]
+    theta_hat = np.cross(phi_hat, los)
+
+    # theta_hat and phi_hat should be collumn but with numpy convention they are rows here, hence transposed
+    projection_matrix_transposed = np.stack([theta_hat, phi_hat], axis=1)                          # (ngal, 2, 3)
+
+    return projection_matrix_transposed, geom_bad
+
+
+def project_tensors_given_geometry(tensors, projection_matrix_transposed, geom_bad):
+    """The part of project_tensors that depends on the tensors themselves,
+    given geometry already computed by compute_projection_geometry."""
+    # tensors: (ngal, 6) packed symmetric inertia tensors
     # vectorised over galaxies -- the per-galaxy python loop this replaced was the
     # dominant cost of the whole resolved-subhalo step (~22 us/galaxy)
     tensors = np.asarray(tensors, dtype=float)
     ngal = len(tensors)
-
-    difference = np.asarray(halo_coords, dtype=float) - origin
-    los = difference / np.linalg.norm(difference, axis=1)[:, np.newaxis]
 
     # rebuild the 3x3 symmetric matrices from the 6 packed components
     # TODO: check the trace of the matrix, how it affects stuff, etc.
@@ -50,19 +77,8 @@ def project_tensors(tensors, halo_coords, origin=np.array([0, 0, 0])):
     S[:, 0, 2] = S[:, 2, 0] = Ixz
     S[:, 1, 2] = S[:, 2, 1] = Iyz
 
-    # phi_hat = z_hat x los, written out so we skip building a (ngal, 3) z_hat
-    phi_hat = np.zeros((ngal, 3))
-    phi_hat[:, 0] = -los[:, 1]
-    phi_hat[:, 1] = los[:, 0]
-    phi_hat_size = np.linalg.norm(phi_hat, axis=1)
-
-    # sentinel = unresolved subhalo; phi_hat_size == 0 = object on the pole axis, e_phi undefined
-    bad = np.all(tensors == 0, axis=1) | (phi_hat_size == 0)
-    phi_hat /= np.where(bad, 1.0, phi_hat_size)[:, np.newaxis]
-    theta_hat = np.cross(phi_hat, los)
-
-    # theta_hat and phi_hat should be collumn but with numpy convention they are rows here, hence transposed
-    projection_matrix_transposed = np.stack([theta_hat, phi_hat], axis=1)                          # (ngal, 2, 3)
+    # sentinel = unresolved subhalo; geom_bad = object on the pole axis, e_phi undefined
+    bad = np.all(tensors == 0, axis=1) | geom_bad
 
     Q = projection_matrix_transposed @ S @ projection_matrix_transposed.transpose(0, 2, 1)         # (ngal, 2, 2) projected tensors
 
@@ -77,6 +93,12 @@ def project_tensors(tensors, halo_coords, origin=np.array([0, 0, 0])):
     out = np.stack([e_1, e_2], axis=1)
     out[bad] = np.nan
     return out
+
+
+def project_tensors(tensors, halo_coords, origin=np.array([0, 0, 0])):
+    # tensors: (ngal, 6) packed symmetric inertia tensors; halo_coords: (ngal, 3)
+    projection_matrix_transposed, geom_bad = compute_projection_geometry(halo_coords, origin)
+    return project_tensors_given_geometry(tensors, projection_matrix_transposed, geom_bad)
 
 
 def resolve_shell(filepaths: FilePaths, i: int, min_num_particles: int, batch_size: int = 20_000_000):

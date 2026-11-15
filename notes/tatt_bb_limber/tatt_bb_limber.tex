@@ -1,0 +1,168 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+
+\newtheorem{lemma}{Lemma}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcommand{\bk}{\mathbf{k}}
+\newcommand{\bq}{\mathbf{q}}
+\newcommand{\uu}{\hat{\mathbf{u}}}
+\newcommand{\vv}{\hat{\mathbf{v}}}
+\newcommand{\Plin}{P_{\rm lin}}
+\newcommand{\Cd}{C_{1\delta}}
+\newcommand{\Bz}[1]{B19~(#1)}
+\newcommand{\dk}[1]{\frac{d^3#1}{(2\pi)^3}}
+\newcommand{\AOB}{A_{0B|0B}}
+\newcommand{\ABB}{A_{B2|B2}}
+\newcommand{\DBB}{D_{0B|B2}}
+
+\title{In the Limber limit, the one-loop TATT $B$-mode spectrum\\ depends on a single amplitude}
+\author{Jonas Frugte}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Blazek et al.\ (2019) write the one-loop intrinsic-alignment $B$-mode power spectrum of the TATT model as a sum of three integrals, $P_{BB}=\Cd^2\AOB+C_2^2\ABB+2\Cd C_2\DBB$. We show that for wavevectors transverse to the line of sight ($\mu_k=0$), which are the only ones entering angular spectra in the Limber approximation, the angular kernels of the density-weighted tidal-alignment and tidal-torquing $B$-mode fields are proportional for every pair of modes. As a result $\AOB:\DBB:\ABB=9:3:1$ and $P_{BB}=(3\Cd+C_2)^2\ABB$. Limber angular $B$-mode spectra therefore constrain only the combination $3\Cd+C_2$. This combination is the bias $b^g_{2,1}$ that controls the $\mu=0$ $B$-modes in the effective field theory of intrinsic alignments.
+\end{abstract}
+
+\noindent Equation references of the form \Bz{$n$} refer to Blazek, MacCrann, Troxel \& Fang~\cite{B19}
+(equation numbers of arXiv:1708.09247v1).
+
+\section{Conventions and the second-order \texorpdfstring{$B$}{B}-mode field}
+
+We follow \cite{B19}, Sec.~II\,C. The $x$--$y$ plane is the sky, $\hat{\mathbf z}$ is the line of sight, and [\Bz{12}]
+\begin{equation}
+  f_E(\uu)=\hat u_x^2-\hat u_y^2,\qquad f_B(\uu)=2\hat u_x\hat u_y,\qquad p(\uu)=1-\hat u_z^2,
+\end{equation}
+The $E/B$ decomposition of a Fourier mode \Bz{10}--\Bz{11} does not depend on the coordinate system. For each $\bk$ we rotate about $\hat{\mathbf z}$ so that $\hat k_y=0$. Then $f_E(\hat\bk)=\hat k_x^2=p(\hat\bk)$ and $f_B(\hat\bk)=0$, and \Bz{10}--\Bz{11} reduce to
+\begin{equation}\label{eq:frame}
+  \gamma_E(\bk)=\gamma_+(\bk),\qquad \gamma_B(\bk)=\gamma_\times(\bk).
+\end{equation}
+\Bz{14} is written in this frame; in particular, its $C_1$ term $C_1 f_B(\hat\bk)\delta(\bk)$ vanishes identically there. The Limber approximation, which \cite{B19} use when evaluating all their integrals (Sec.~III), sets $\mu_k=\hat k_z=0$, so that
+\begin{equation}\label{eq:limber}
+  \bk = k\,\hat{\mathbf x}.
+\end{equation}
+
+The IA expansion \Bz{8} is $\gamma^I_{ij}=C_1 s_{ij}+C_2\,(s_{ik}s_{kj}-\tfrac13\delta_{ij}s^2)+\Cd\,\delta s_{ij}+C_t t_{ij}+\dots$, with $s_{ij}(\bk)=\hat S_{ij}[\delta(\bk)]=(\hat k_i\hat k_j-\tfrac13\delta_{ij})\delta(\bk)$ \Bz{6}. Its $B$-mode in Fourier space is \Bz{14}:
+\begin{multline}\label{eq:gammaB_full}
+  \gamma_B(\bk)=C_1 f_B(\hat\bk)\delta(\bk)+\Cd\!\int\!\dk{k_1} f_B(\hat\bk_1)\,\delta(\bk_1)\delta(\bk_2)\\
+  +C_2\!\int\!\dk{k_1} h_B(\hat\bk_1,\hat\bk_2)\,\delta(\bk_1)\delta(\bk_2)+(C_{2\delta}\text{ term}),
+\end{multline}
+with $\bk_2\equiv\bk-\bk_1$ and \Bz{16}
+\begin{equation}\label{eq:hB}
+  h_B(\uu,\vv)=(\uu\cdot\vv)(\hat u_x\hat v_y+\hat u_y\hat v_x)-\tfrac23(\hat u_x\hat u_y+\hat v_x\hat v_y).
+\end{equation}
+Three simplifications apply at one loop, i.e.\ $\mathcal O(\Plin^2)$:
+\begin{itemize}
+  \item The $C_1$ term vanishes by Eq.~\eqref{eq:frame}, to all orders in $\delta$. The same holds for any operator of the form $\hat S_{ij}[X]$, in particular the velocity-shear term $t_{ij}=\hat S_{ij}[\theta-\delta]$ of \Bz{8}: such operators carry no $B$-modes.
+  \item The $C_{2\delta}$ term is third order. At one loop it could only correlate with the first-order $B$-mode field, which is zero, so it does not contribute (as also stated below \Bz{13}).
+  \item The quadratic terms are needed only with linear $\delta$'s.
+\end{itemize}
+Since $\delta(\bk_1)\delta(\bk_2)$ is symmetric under $\bk_1\leftrightarrow\bk_2$ (relabel the integration variable), we may replace $f_B(\hat\bk_1)$ by its symmetrization. This gives
+\begin{equation}\label{eq:gammaB}
+  \gamma_B(\bk)=\int\!\dk{k_1}\Big[\Cd F_B(\hat\bk_1,\hat\bk_2)+C_2\,h_B(\hat\bk_1,\hat\bk_2)\Big]\delta_{\rm lin}(\bk_1)\delta_{\rm lin}(\bk_2),
+\end{equation}
+\begin{equation}\label{eq:FB}
+  F_B(\uu,\vv)\equiv\tfrac12\big[f_B(\uu)+f_B(\vv)\big]=\hat u_x\hat u_y+\hat v_x\hat v_y,
+\end{equation}
+so that
+\begin{equation}\label{eq:hB2}
+  h_B(\uu,\vv)=(\uu\cdot\vv)(\hat u_x\hat v_y+\hat u_y\hat v_x)-\tfrac23F_B(\uu,\vv).
+\end{equation}
+
+\section{The kernel identity}
+
+\begin{lemma}\label{lem}
+Let $\bk_1+\bk_2=\bk$ with $\bk=k\hat{\mathbf x}$ (Limber, $\mu_k=0$). Then
+\begin{equation}\label{eq:identity}
+  h_B(\hat\bk_1,\hat\bk_2)=\tfrac13\,F_B(\hat\bk_1,\hat\bk_2).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Eq.~\eqref{eq:hB2} it suffices to show that $T\equiv(\hat\bk_1\cdot\hat\bk_2)(\hat k_{1x}\hat k_{2y}+\hat k_{1y}\hat k_{2x})$ equals $F_B$. Multiply both by $k_1^2k_2^2$ and work with the unnormalized vectors. Since $k_y=0$, we have $k_{1y}=-k_{2y}\equiv a$. Then
+\begin{align}
+  k_1^2k_2^2\,T   &= a\,(\bk_1\cdot\bk_2)\,(k_{2x}-k_{1x}),\\
+  k_1^2k_2^2\,F_B &= a\,(k_{1x}k_2^2-k_{2x}k_1^2).
+\end{align}
+Subtracting, and using $k_2^2+\bk_1\cdot\bk_2=\bk_2\cdot\bk$ and $k_1^2+\bk_1\cdot\bk_2=\bk_1\cdot\bk$,
+\begin{equation}\label{eq:diff}
+  k_1^2k_2^2\,(F_B-T)=a\big[k_{1x}(\bk_2\cdot\bk)-k_{2x}(\bk_1\cdot\bk)\big].
+\end{equation}
+For $\bk=k\hat{\mathbf x}$ we have $\bk_i\cdot\bk=k\,k_{ix}$, so the bracket is $k(k_{1x}k_{2x}-k_{2x}k_{1x})=0$. Hence $T=F_B$ and $h_B=F_B-\tfrac23F_B=\tfrac13F_B$.
+\end{proof}
+
+\begin{remark}[Departure from Limber]
+Keep the frame \eqref{eq:frame} but let $\bk=(k_x,0,k_z)$ with $k_z=k\mu_k$. Then Eq.~\eqref{eq:diff} gives
+\begin{equation}\label{eq:deviation}
+  h_B-\tfrac13F_B \;=\; T-F_B \;=\; \frac{k\mu_k\,k_{1y}\,(k_{2x}k_{1z}-k_{1x}k_{2z})}{k_1^2k_2^2}.
+\end{equation}
+The identity is therefore exact precisely at $\mu_k=0$, and the leading correction is linear in $\mu_k$.
+\end{remark}
+
+\section{Consequences for \texorpdfstring{$P_{BB}$}{P\_BB}}
+
+For a field of the form \eqref{eq:gammaB} with a symmetric kernel $K$ that is even under $(\bk_1,\bk_2)\to(-\bk_1,-\bk_2)$, Wick's theorem gives the connected spectrum $P(k)=2\int\dk{q}K^2(\hat\bq,\hat\bq_2)\Plin(q)\Plin(q_2)$, with $\bq_2=\bk-\bq$. Here $K=\Cd F_B+C_2h_B$, so
+\begin{equation}\label{eq:PBB_expand}
+  P_{BB}=\Cd^2\,\mathcal A+C_2^2\,\mathcal B+2\Cd C_2\,\mathcal D,
+\end{equation}
+\begin{equation}
+  \mathcal A=2\!\int\!\dk{q}F_B^2\,\Plin\Plin,\qquad
+  \mathcal B=2\!\int\!\dk{q}h_B^2\,\Plin\Plin,\qquad
+  \mathcal D=2\!\int\!\dk{q}F_B\,h_B\,\Plin\Plin.
+\end{equation}
+The substitution $\bq\to\bk-\bq$ swaps $\hat\bq\leftrightarrow\hat\bq_2$ and leaves $\Plin(q)\Plin(q_2)$ invariant. Using it,
+$\mathcal A=\int\dk{q}\,[f_B(\hat\bq)f_B(\hat\bq_2)+f_B^2(\hat\bq)]\,\Plin\Plin$ and
+$\mathcal D=2\int\dk{q}\,f_B(\hat\bq_2)h_B(\hat\bq,\hat\bq_2)\,\Plin\Plin$.
+These are exactly the integrals defining $\AOB$ (\Bz{23} with $E\to B$), $\ABB$ (\Bz{31} with $E\to B$) and $\DBB$ (\Bz{36} with $E\to B$). Blazek et al.\ additionally subtract the $k\to0$ pieces. With $\sigma_2^2\equiv\int\dk{q}\Plin^2(q)$ (notation below \Bz{21}) and $p(\hat\bk)=1$ at $\mu_k=0$,
+\begin{equation}\label{eq:subtracted}
+  \AOB=\mathcal A-\tfrac{8}{15}\sigma_2^2,\qquad
+  \ABB=\mathcal B-\tfrac{8}{135}\sigma_2^2,\qquad
+  \DBB=\mathcal D-\tfrac{8}{45}\sigma_2^2 .
+\end{equation}
+Equation~\eqref{eq:PBB_expand} is therefore \Bz{39}.
+
+Inserting Lemma~\ref{lem} pointwise, $h_B=F_B/3$, gives $\mathcal B=\mathcal A/9$ and $\mathcal D=\mathcal A/3$. The subtracted constants in Eq.~\eqref{eq:subtracted} are in the same ratio $\tfrac{8}{15}:\tfrac{8}{45}:\tfrac{8}{135}=9:3:1$. The proportionality thus holds both with and without the subtraction:
+\begin{equation}\label{eq:ratios}
+  \boxed{\;\AOB:\DBB:\ABB=9:3:1\qquad(\mu_k=0).\;}
+\end{equation}
+\Bz{39} then collapses to
+\begin{equation}\label{eq:result}
+  \boxed{\;P_{BB}(k)=G^4(z)\Big(\Cd+\tfrac13C_2\Big)^2\AOB(k)=G^4(z)\,\big(3\Cd+C_2\big)^2\ABB(k),\;}
+\end{equation}
+where the linear growth factor $G(z)$ has been restored (one-loop terms scale as $G^4$; \cite{B19}, Sec.~III). The result is stronger than a statement about spectra. By Eq.~\eqref{eq:gammaB} the $B$-mode field itself is $\gamma_B=(\Cd+C_2/3)\int F_B\,\delta\delta$: in the Limber limit, density weighting and tidal torquing produce the \emph{same} $B$-mode field, mode by mode.
+
+\section{Remarks}
+
+\paragraph{FAST-PT.} The FAST-PT user manual~\cite{FPTmanual} (\S3.3) identifies the outputs \texttt{IA\_ta}[3], \texttt{IA\_mix}[3] and \texttt{IA\_tt}[1] (\texttt{P\_0B0B}, \texttt{P\_DBB}, \texttt{P\_B}) with $\AOB$, $\DBB$ and $\ABB$, without the $k\to0$ subtraction. Eq.~\eqref{eq:ratios} predicts
+\[
+  \texttt{P\_0B0B}:\texttt{P\_DBB}:\texttt{P\_B}=9:3:1 .
+\]
+The $k\to0$ limits listed in the manual ($\tfrac{8}{15}$, $\tfrac{8}{45}$, $\tfrac{8}{135}$ times $\sigma^4$) already show this ratio.
+
+\paragraph{Angular spectra.} In the Limber approximation~\cite{LoVerde08},
+$C_\ell^{BB,ij}=\int d\chi\,n_i(\chi)n_j(\chi)\,\chi^{-2}\,P_{BB}\big((\ell+\tfrac12)/\chi,\mu_k=0;z(\chi)\big)$ plus shape noise. By Eq.~\eqref{eq:result}, $\Cd(z)$ and $C_2(z)$ enter only through $(3\Cd+C_2)^2$. $B$-mode angular spectra alone cannot separate density weighting from tidal torquing. The degeneracy is broken by $EE$ and $\delta E$ spectra, where $\Cd$ and $C_2$ multiply different integrals [\Bz{37}--\Bz{38}], or by beyond-Limber contributions from $\mu_k\neq0$, which enter through Eq.~\eqref{eq:deviation}.
+
+\paragraph{Consistency with the EFT of intrinsic alignments.} Bakx et al.~\cite{Bakx23} find $P_{BB}(k,\mu)=\tfrac12(1-\mu^2)P^{(1)}_{22}+\tfrac12\mu^2P^{(2)}_{22}$ (their Eq.~2.63). At $\mu=0$ only the helicity-1 spectrum survives, $P_{BB}=\tfrac12P^{(1)}_{22}=(b^g_{2,1})^2I_{55}$ (their Eq.~2.41). Their second-order basis change (Eq.~2.48) gives $b^g_{2,1}=b_{\delta K}+\tfrac13 b_{KK}$, with no $b_t$ dependence. The operators multiplying $b_{\delta K}$ and $b_{KK}$ are $\delta K_{ij}$ and ${\rm TF}(K^2)_{ij}$, which are the operators multiplying $\Cd$ and $C_2$ in \Bz{8} (with $s_{ij}=K_{ij}$). Hence $b^g_{2,1}\leftrightarrow\Cd+\tfrac13C_2$, which is exactly the combination in Eq.~\eqref{eq:result}. Normalizations also agree. Bakx et al.\ define $\gamma_E=\tfrac12(g_{xx}-g_{yy})$ for $\bk_\perp\parallel\hat{\mathbf x}$ (their Eqs.~2.51, 2.55, 2.60), which is half the normalization of \Bz{13}. One therefore expects $I_{55}=\tfrac14\mathcal A$ (both unsubtracted), and this is what we find numerically.\footnote{As printed, the kernel $K^I_{55}$ in Eq.~A.1 of~\cite{Bakx23} has $|\mathbf u+\mathbf v|^2$ in the denominator. That makes it dimensionful, unlike the other kernels; $|\mathbf u+\mathbf v|^4$ is required, and is what reproduces $I_{55}=\tfrac14\mathcal A$.}
+
+\paragraph{Numerical checks.} The script \texttt{check\_ratios.py} next to this note verifies three things:
+\begin{enumerate}
+  \item Eq.~\eqref{eq:identity} on $10^5$ random configurations with $\mu_k=0$, to $5\times10^{-16}$. For $\mu_k\neq0$ the deviation matches Eq.~\eqref{eq:deviation} to the same precision.
+  \item The FAST-PT (v4.1.0) ratios $\texttt{P\_0B0B}/\texttt{P\_B}=9$ and $\texttt{P\_DBB}/\texttt{P\_B}=3$, to $10^{-13}$ for $0.01<k<1\,h\,{\rm Mpc}^{-1}$.
+  \item $I_{55}/\mathcal A=0.250000$ at $k=0.03$, $0.1$ and $0.3\,h\,{\rm Mpc}^{-1}$, with $\mathcal A$ taken from FAST-PT.
+\end{enumerate}
+Because Lemma~\ref{lem} is a pointwise kernel identity, these ratios do not depend on the input linear power spectrum, so they hold for any cosmology and redshift.
+
+\begin{thebibliography}{9}
+\bibitem{B19} J.~A.~Blazek, N.~MacCrann, M.~A.~Troxel, X.~Fang, \emph{Beyond linear galaxy alignments}, \href{https://arxiv.org/abs/1708.09247}{arXiv:1708.09247}.
+\bibitem{FPTmanual} FAST-PT user manual, \texttt{docs/usr\_manual.pdf} in \url{https://github.com/jablazek/FAST-PT}; see also X.~Fang, J.~A.~Blazek, J.~E.~McEwen, C.~M.~Hirata, \href{https://arxiv.org/abs/1609.05978}{arXiv:1609.05978}.
+\bibitem{Bakx23} T.~Bakx, T.~Kurita, N.~E.~Chisari, Z.~Vlah, F.~Schmidt, \emph{Effective field theory of intrinsic alignments at one loop order: a comparison to dark matter simulations}, \href{https://arxiv.org/abs/2303.15565}{arXiv:2303.15565}.
+\bibitem{LoVerde08} M.~LoVerde, N.~Afshordi, \emph{Extended Limber approximation}, \href{https://arxiv.org/abs/0809.5112}{arXiv:0809.5112}.
+\end{thebibliography}
+
+\end{document}

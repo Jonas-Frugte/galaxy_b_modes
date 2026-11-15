@@ -17,6 +17,7 @@ class Tracer:
     lens_order: Literal[0, 1, 2] = 2 # 0 = unlensed
     IA: Literal["real", "off"] = "real" #, "scrambled_linked", "scrambled_not_linked"] = "none"
     scramble_seed: int = 0
+    is_noise: int | None = None
 
     def is_in_bins(self, zs: np.ndarray, z_bins: np.ndarray) -> np.ndarray:
         in_range = np.zeros(len(zs), dtype=bool)
@@ -85,9 +86,7 @@ class ClSpec:
     z_bin_edges: tuple[float, ...] | None = None
 
     sigma_z: float = 0.05
-    f_sky: float = 0.36
-    n_gal_per_arcmin2: float = 30.0
-    sigma_e: float = 0.30
+    subtract_noise: bool = True
 
     @property
     def lmax(self) -> int:
@@ -120,11 +119,12 @@ class ClSpec:
         print(f"wrote {path}")
 
     def add_z_err(self, zs: np.ndarray, seed: int = 0) -> np.ndarray:
+        # photo-z scatter sigma_z * (1 + z), as in Euclid IST:F (no catastrophic outliers)
         gen = np.random.default_rng(seed=seed)
-        zs_convolved = gen.normal(loc=zs, scale=self.sigma_z)
+        zs_convolved = gen.normal(loc=zs, scale=self.sigma_z * (1 + zs))
         while np.any(zs_convolved < 0.0):
             bad = zs_convolved < 0.0
-            zs_convolved[bad] = gen.normal(loc=zs[bad], scale=self.sigma_z)
+            zs_convolved[bad] = gen.normal(loc=zs[bad], scale=self.sigma_z * (1 + zs[bad]))
         return zs_convolved
 
     def compute_bin_edges(self, zs: np.ndarray) -> np.ndarray:
