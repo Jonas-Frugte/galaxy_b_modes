@@ -1,7 +1,9 @@
-"""Download the 1% downsampled FLAMINGO particle snapshots and put the mass on a grid.
+"""Download galaxy shapes and the 1% downsampled FLAMINGO particles, and put the mass on a grid.
 
 For each snapshot this writes, under DATA_ROOT / BOX_NAME (on /scratch on gemini):
 
+    snapshots/snap_{NUM}.hdf5
+        galaxy positions and stellar inertia tensors, see data_download_snapshots.py
     particles/snap_{NUM}/{type}.hdf5
         /position   (N, 3) float32, comoving Mpc
         /mass       (N,)   float32, 10^10 M_sun
@@ -10,10 +12,10 @@ For each snapshot this writes, under DATA_ROOT / BOX_NAME (on /scratch on gemini
                     summed over the particle types in PART_TYPES
 
 The particle files are kept, so the grid can be remade at another NSIDE without
-downloading again. Both steps skip files that already exist.
+downloading again. Every step skips files that already exist.
 
 Usage:
-    python download_particles_and_grid.py                  all 11 snapshots
+    python download_particles_and_grid.py                  all 41 snapshots with 0 <= z <= 2
     python download_particles_and_grid.py L2p8_m9 78 74    only these snapshots
 """
 
@@ -24,11 +26,11 @@ import h5py
 import hdfstream
 import numpy as np
 
+from b_modes_modules.data_download_snapshots import SNAPSHOTS, download_snapshot
 from b_modes_modules.filepaths import FilePaths
+from b_modes_modules.lens_spec import LensSpec
 from b_modes_modules.p2g import p2g
 
-# z = 0.0, 0.2, ..., 2.0 (snapshot i is at z = 0.05 * (78 - i)), same as data_download_snapshots.py
-SNAPSHOTS = [78, 74, 70, 66, 62, 58, 54, 50, 46, 42, 38]
 NSIDE = 512
 CHUNK = 2**24  # particles per request / per p2g call (~400 MB of float64 coordinates)
 
@@ -132,5 +134,6 @@ if __name__ == "__main__":
     filepaths = FilePaths(BOX_NAME=BOX_NAME)
     for snapshot in snapshots:
         print(f"--- snapshot {snapshot} ---")
+        download_snapshot(filepaths, snapshot, LensSpec().min_particles)
         download_particles(filepaths, snapshot)
         make_grid(filepaths, snapshot)

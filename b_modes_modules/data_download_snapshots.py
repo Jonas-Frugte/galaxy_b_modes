@@ -7,8 +7,8 @@ import numpy as np
 from b_modes_modules.filepaths import FilePaths
 from b_modes_modules.lens_spec import LensSpec
 
-# z = 0.0, 0.2, ..., 2.0 (snapshot i is at z = 0.05 * (78 - i))
-SNAPSHOTS = [78, 74, 70, 66, 62, 58, 54, 50, 46, 42, 38]
+# every snapshot with 0 <= z <= 2: z = 0.0, 0.05, ..., 2.0 (snapshot i is at z = 0.05 * (78 - i))
+SNAPSHOTS = list(range(78, 37, -1))
 
 FIELDS = {
     "InputHalos/HaloCentre": "position",

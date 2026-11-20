@@ -1,9 +1,10 @@
 #!/bin/bash
-# One array task per snapshot (z = 0.0, 0.2, ..., 2.0), all 11 run at the same time.
+# One array task per snapshot: all 41 snapshots with z = 0.0, 0.05, ..., 2.0, at most 11 running at once.
 # Submit all:        qsub download_particles_and_grid_L2p8_m9.sh
-# Submit a subset:   qsub -t 1-2 download_particles_and_grid_L2p8_m9.sh    (task 1 = snapshot 78, 2 = 74, ...)
+# Submit a subset:   qsub -t 1-2 download_particles_and_grid_L2p8_m9.sh    (task t = snapshot 79 - t, at z = 0.05 * (t - 1))
 #$ -N particles_grid
-#$ -t 1-11
+#$ -t 1-41
+#$ -tc 11
 #$ -o /nethome/frugt001/galaxy_b_modes/cluster/jobs/logs/particles_grid.$TASK_ID.out
 #$ -e /nethome/frugt001/galaxy_b_modes/cluster/jobs/logs/particles_grid.$TASK_ID.err
 #$ -q itf-fat.q
@@ -16,8 +17,7 @@
 
 set -e
 
-SNAPSHOTS=(78 74 70 66 62 58 54 50 46 42 38)
-SNAPSHOT=${SNAPSHOTS[$((SGE_TASK_ID - 1))]}
+SNAPSHOT=$((79 - SGE_TASK_ID))
 
 source /usr/local/miniconda3/etc/profile.d/conda.sh
 conda activate b-modes
