@@ -1,4 +1,5 @@
 import sys
+import time
 
 import h5py
 import hdfstream
@@ -17,6 +18,22 @@ FIELDS = {
     "BoundSubhalo/StellarMass": "stellar_mass",
     "InputHalos/IsCentral": "is_central",
 }
+
+
+def retry(func, *args, give_up_after: float = 12 * 3600):
+    """func(*args), retried with waits of 1, 2, 4, ... up to 30 minutes, so a COSMA outage of
+    a few hours doesn't kill the job. Raises the last error once give_up_after seconds have passed."""
+    start, wait = time.time(), 60
+    while True:
+        try:
+            return func(*args)
+        except Exception as error:
+            if time.time() - start + wait > give_up_after:
+                raise
+            print(f"    {getattr(func, '__name__', 'request')} failed ({type(error).__name__}: {str(error)[:200]}), "
+                  f"retrying in {wait // 60} min", flush=True)
+            time.sleep(wait)
+            wait = min(2 * wait, 1800)
 
 
 def write_dataset(out, name, data, src):

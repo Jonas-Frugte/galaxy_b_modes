@@ -20,13 +20,12 @@ Usage:
 """
 
 import sys
-import time
 
 import h5py
 import hdfstream
 import numpy as np
 
-from b_modes_modules.data_download_snapshots import SNAPSHOTS, download_snapshot
+from b_modes_modules.data_download_snapshots import SNAPSHOTS, download_snapshot, retry
 from b_modes_modules.filepaths import FilePaths
 from b_modes_modules.lens_spec import LensSpec
 from b_modes_modules.p2g import p2g
@@ -41,18 +40,6 @@ PART_TYPES = {
     "StarsParticles": "Masses",
     "BHParticles": "DynamicalMasses",
 }
-
-
-def fetch(dset, start: int, stop: int, tries: int = 5) -> np.ndarray:
-    """dset[start:stop], retried so one dropped connection doesn't lose a whole particle type"""
-    for attempt in range(tries):
-        try:
-            return dset[start:stop]
-        except Exception as error:
-            if attempt == tries - 1:
-                raise
-            print(f"    request [{start}:{stop}] failed ({error}), retrying")
-            time.sleep(30)
 
 
 def download_particles(filepaths: FilePaths, snapshot: int):
@@ -79,8 +66,8 @@ def download_particles(filepaths: FilePaths, snapshot: int):
             mass_out = out.create_dataset("mass", shape=(n,), dtype=np.float32)
             for start in range(0, n, CHUNK):
                 stop = min(start + CHUNK, n)
-                pos_out[start:stop] = fetch(coords, start, stop)
-                mass_out[start:stop] = fetch(masses, start, stop)
+                pos_out[start:stop] = retry(coords.__getitem__, slice(start, stop))
+                mass_out[start:stop] = retry(masses.__getitem__, slice(start, stop))
                 print(f"    {stop:,} / {n:,}")
 
             out.attrs["snapshot"] = snapshot
@@ -134,6 +121,7 @@ if __name__ == "__main__":
     filepaths = FilePaths(BOX_NAME=BOX_NAME)
     for snapshot in snapshots:
         print(f"--- snapshot {snapshot} ---")
-        download_snapshot(filepaths, snapshot, LensSpec().min_particles)
-        download_particles(filepaths, snapshot)
+        # each step skips files that are already complete, so retrying a step only redoes the unfinished file
+        retry(download_snapshot, filepaths, snapshot, LensSpec().min_particles)
+        retry(download_particles, filepaths, snapshot)
         make_grid(filepaths, snapshot)

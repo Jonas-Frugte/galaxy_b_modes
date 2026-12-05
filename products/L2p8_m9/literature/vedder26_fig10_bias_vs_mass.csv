@@ -1,0 +1,68 @@
+# Vedder, Bakx, Chisari, Hoekstra & Schaller (2026), MNRAS 550, stag1008, Fig. 10
+# "Three-point intrinsic alignments of galaxies and haloes in the FLAMINGO simulations"
+# Digitized from the figure in the PDF (traced bitmap, rendered at 1200 dpi; axes calibrated on the tick marks).
+# Digitization accuracy of the values: ~3e-4 (b_K) to ~1e-3 (b_KK); see err_quality for the error bars.
+# Sample: FLAMINGO L2p8_m9, z = 0, central galaxies with >= 300 stellar particles, projected (2D) shapes from the simple
+#   stellar inertia tensor within the half-mass radius, eps0 = (1 - q) / (1 + q); scale cut 26 Mpc; Vlah+20 / Bakx+23 normalization.
+# Mass: M_h = dark matter halo mass [M_sun]; 0.25 dex bins from 10^13 (the 14.75-15 bin is omitted in the paper).
+# method: 3pt_full_EFT = three-point fit with the full EFT (b_K, b_dK, b_KK, b_t free);
+#         2pt = two-point b_K, and for b_dK, b_KK, b_t the LLB prediction from two-point b_K and b_1
+#               (b_KK = -b_K, b_t = 5/2 b_K, b_dK = (b_1 - 2/3) b_K, Vedder+26 Eqs. 34-36).
+# Errors: 68 per cent intervals; err_minus/err_plus are distances from the value (symmetric wherever both caps are visible).
+param,method,log10Mh_lo,log10Mh_hi,log10Mh_mid,value,err_minus,err_plus,err_quality
+b_K,3pt_full_EFT,13.00,13.25,13.125,-0.0133,0.0011,0.0011,caps overlap inside marker; rough
+b_K,3pt_full_EFT,13.25,13.50,13.375,-0.0226,0.0015,0.0015,one cap visible; other side mirrored
+b_K,3pt_full_EFT,13.50,13.75,13.625,-0.0387,0.0019,0.0019,one cap visible; other side mirrored
+b_K,3pt_full_EFT,13.75,14.00,13.875,-0.0606,0.0031,0.0031,both caps
+b_K,3pt_full_EFT,14.00,14.25,14.125,-0.1143,0.0056,0.0056,one cap visible; other side mirrored
+b_K,3pt_full_EFT,14.25,14.50,14.375,-0.1704,0.0105,0.0106,both caps
+b_K,3pt_full_EFT,14.50,14.75,14.625,-0.2073,0.0182,0.0183,both caps
+b_K,2pt,13.00,13.25,13.125,-0.0126,0.0005,0.0005,caps overlap inside marker; rough
+b_K,2pt,13.25,13.50,13.375,-0.0225,0.0007,0.0007,caps overlap inside marker; rough
+b_K,2pt,13.50,13.75,13.625,-0.0420,0.0015,0.0015,caps overlap inside marker; rough
+b_K,2pt,13.75,14.00,13.875,-0.0678,0.0018,0.0020,both caps
+b_K,2pt,14.00,14.25,14.125,-0.1120,0.0033,0.0032,both caps
+b_K,2pt,14.25,14.50,14.375,-0.1590,0.0066,0.0065,both caps
+b_K,2pt,14.50,14.75,14.625,-0.2172,0.0144,0.0143,both caps
+b_dK,3pt_full_EFT,13.00,13.25,13.125,0.0010,0.0019,0.0019,caps overlap inside marker; rough
+b_dK,3pt_full_EFT,13.25,13.50,13.375,-0.0013,0.0015,0.0015,caps overlap inside marker; rough
+b_dK,3pt_full_EFT,13.50,13.75,13.625,-0.0171,0.0041,0.0041,one cap visible; other side mirrored
+b_dK,3pt_full_EFT,13.75,14.00,13.875,-0.0533,0.0059,0.0058,both caps
+b_dK,3pt_full_EFT,14.00,14.25,14.125,-0.1359,0.0105,0.0103,both caps
+b_dK,3pt_full_EFT,14.25,14.50,14.375,-0.3054,0.0181,0.0184,both caps
+b_dK,3pt_full_EFT,14.50,14.75,14.625,-0.6941,0.0406,0.0404,both caps
+b_dK,2pt,13.00,13.25,13.125,-0.0058,nan,nan,no caps visible; error smaller than marker
+b_dK,2pt,13.25,13.50,13.375,-0.0135,0.0015,0.0015,caps overlap inside marker; rough
+b_dK,2pt,13.50,13.75,13.625,-0.0335,nan,nan,no caps visible; error smaller than marker
+b_dK,2pt,13.75,14.00,13.875,-0.0714,0.0019,0.0019,caps overlap inside marker; rough
+b_dK,2pt,14.00,14.25,14.125,-0.1579,0.0043,0.0049,both caps
+b_dK,2pt,14.25,14.50,14.375,-0.2915,0.0116,0.0116,one cap visible; other side mirrored
+b_dK,2pt,14.50,14.75,14.625,-0.5522,0.0366,0.0366,both caps
+b_KK,3pt_full_EFT,13.00,13.25,13.125,0.0354,0.0150,0.0151,both caps
+b_KK,3pt_full_EFT,13.25,13.50,13.375,0.0335,0.0189,0.0189,one cap visible; other side mirrored
+b_KK,3pt_full_EFT,13.50,13.75,13.625,0.0775,0.0316,0.0319,both caps
+b_KK,3pt_full_EFT,13.75,14.00,13.875,0.1155,0.0457,0.0456,both caps
+b_KK,3pt_full_EFT,14.00,14.25,14.125,0.0291,0.0826,0.0826,one cap visible; other side mirrored
+b_KK,3pt_full_EFT,14.25,14.50,14.375,0.1365,0.1435,0.1437,both caps
+b_KK,3pt_full_EFT,14.50,14.75,14.625,-0.2448,0.2853,0.2853,both caps
+b_KK,2pt,13.00,13.25,13.125,0.0122,nan,nan,no caps visible; error smaller than marker
+b_KK,2pt,13.25,13.50,13.375,0.0221,0.0021,0.0021,caps overlap inside marker; rough
+b_KK,2pt,13.50,13.75,13.625,0.0419,0.0011,0.0011,caps overlap inside marker; rough
+b_KK,2pt,13.75,14.00,13.875,0.0677,0.0030,0.0030,one cap visible; other side mirrored
+b_KK,2pt,14.00,14.25,14.125,0.1119,0.0034,0.0034,caps overlap inside marker; rough
+b_KK,2pt,14.25,14.50,14.375,0.1592,0.0068,0.0064,both caps
+b_KK,2pt,14.50,14.75,14.625,0.2171,0.0141,0.0142,both caps
+b_t,3pt_full_EFT,13.00,13.25,13.125,-0.0358,0.0077,0.0077,both caps
+b_t,3pt_full_EFT,13.25,13.50,13.375,-0.0430,0.0087,0.0087,one cap visible; other side mirrored
+b_t,3pt_full_EFT,13.50,13.75,13.625,-0.0777,0.0140,0.0141,both caps
+b_t,3pt_full_EFT,13.75,14.00,13.875,-0.1294,0.0219,0.0227,both caps
+b_t,3pt_full_EFT,14.00,14.25,14.125,-0.2512,0.0421,0.0421,both caps
+b_t,3pt_full_EFT,14.25,14.50,14.375,-0.4050,0.0764,0.0765,both caps
+b_t,3pt_full_EFT,14.50,14.75,14.625,-0.5750,0.1266,0.1268,both caps
+b_t,2pt,13.00,13.25,13.125,-0.0315,0.0014,0.0014,caps overlap inside marker; rough
+b_t,2pt,13.25,13.50,13.375,-0.0566,0.0030,0.0030,caps overlap inside marker; rough
+b_t,2pt,13.50,13.75,13.625,-0.1051,0.0042,0.0042,caps overlap inside marker; rough
+b_t,2pt,13.75,14.00,13.875,-0.1695,0.0044,0.0047,both caps
+b_t,2pt,14.00,14.25,14.125,-0.2801,0.0082,0.0082,one cap visible; other side mirrored
+b_t,2pt,14.25,14.50,14.375,-0.3973,0.0161,0.0163,both caps
+b_t,2pt,14.50,14.75,14.625,-0.5427,0.0359,0.0360,both caps

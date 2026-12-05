@@ -35,9 +35,9 @@ def calc_kgrid(lbox: float, nside: int):
     return kxy, kz, kgridmag
 
 
-def g2kg(gval: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def g2kg(gval: np.ndarray) -> np.ndarray:
     nside = gval.shape[0]
-    kfield = rfftn(gval, axes=(0, 1, 2), workers=-1)
+    kfield = np.asarray(rfftn(gval, axes=(0, 1, 2), workers=-1))
     # deconvolve CIC smoothing, TODO: adjust for other schemes
     wxy = np.sinc(fftfreq(nside))**2
     wz = np.sinc(rfftfreq(nside))**2
@@ -45,12 +45,14 @@ def g2kg(gval: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarr
     kfield /= window[..., None]
     return kfield
 
-def kg2ps_dens(nside: int, lbox: float, kfield: np.ndarray, kminmaxlog: tuple[float, float], kbinnum: int):
+def kg2ps_dens(nside: int, lbox: float, kfield: np.ndarray, kminmaxlog: tuple[float, float], kbinnum: int, kfield2: np.ndarray | None = None):
     '''
     we expect kfield.shape[-1] == 1
+    with kfield2 (same shape) the cross power of kfield and kfield2, otherwise the auto power of kfield
     '''
+    kfield2 = kfield if kfield2 is None else kfield2
     _, _, kgridmag = calc_kgrid(lbox, nside)
-    normalized_power = np.abs(kfield[..., 0])**2 * lbox**3 / nside**6
+    normalized_power = np.real(kfield[..., 0] * np.conj(kfield2[..., 0])) * lbox**3 / nside**6
 
     # TODO: shot noise
 
@@ -76,7 +78,7 @@ def kg2ps_dens(nside: int, lbox: float, kfield: np.ndarray, kminmaxlog: tuple[fl
 
     return kbinmeanmag, Pk, nmodes
 
-def kg2ps_shape(nside: int, lbox: float, kfield: np.ndarray, kminmaxlog: tuple[float, float], kbinnum: int, kfielddens: np.ndarray = None, shapenoise: float = 0.0):
+def kg2ps_shape(nside: int, lbox: float, kfield: np.ndarray, kminmaxlog: tuple[float, float], kbinnum: int, kfielddens: np.ndarray | None = None, shapenoise: float = 0.0):
     '''
     we expect kfield.shape[-1] == 6: trace-free shape tensor (see remove_trace) order xx, yy, zz, xy, xz, yz
     if kfielddens is provided (kfielddens.shape[-1] == 1) we also calculate cross correlations between density and shape
@@ -125,6 +127,24 @@ def kg2ps_shape(nside: int, lbox: float, kfield: np.ndarray, kminmaxlog: tuple[f
     Pk[:, :3] -= shapenoise
 
     return kbinmeanmag, Pk, Pk_cov, nmodes
+
+def measure_helicity_ps(mass_grid: np.ndarray, gal_pos: np.ndarray, gal_in: np.ndarray, lbox: float, kbinnum: int = 20, kminmaxlog: tuple[float, float] | None = None):
+    nside = mass_grid.shape[0]
+    if kminmaxlog is None:
+        kminmaxlog = (np.log10(0.99 * 2 * np.pi / lbox), np.log10(np.pi * nside / lbox / 2))
+
+    dens_grid = mass_grid.reshape(nside, nside, nside, 1).copy() # rest of module requires this shape
+    dens_grid /= dens_grid.mean(dtype=np.float64)
+    kdens = g2kg(dens_grid)
+    del dens_grid
+
+    g = remove_trace(gal_in.astype(np.float64)).astype(np.float32)
+    shapes = p2g(nside, lbox, gal_pos, g)
+    shapes /= g.shape[0] / nside**3
+    kshapes = g2kg(shapes)
+    del shapes
+
+    return kg2ps_shape(nside, lbox, kshapes, kminmaxlog, kbinnum, kfielddens=kdens, shapenoise=shape_noise(g, lbox))
 
 def remove_trace(I: np.ndarray) -> np.ndarray:
     trace = I[:, 0] + I[:, 1] + I[:, 2]

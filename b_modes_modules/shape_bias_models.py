@@ -147,7 +147,7 @@ class IaEftLlb:
         w_++ - w_xx = int k dk / 2pi J_4(k r_p) (P_EE - P_BB)
         w_g+        = -int k dk / 2pi J_2(k r_p) P_gE    (sign convention still to be checked against measureIA)"""
 
-    def __init__(self, limber_setup: LimberSetup = None, snapshot_setup: SnapshotSetup = None):
+    def __init__(self, limber_setup: LimberSetup | None = None, snapshot_setup: SnapshotSetup | None = None):
         assert limber_setup is not None or snapshot_setup is not None, "give a limber_setup and/or a snapshot_setup"
         self.limber_setup = limber_setup
         self.snapshot_setup = snapshot_setup

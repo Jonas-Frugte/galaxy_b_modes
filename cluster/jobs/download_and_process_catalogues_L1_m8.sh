@@ -1,19 +1,18 @@
 #!/bin/bash
-#$ -N download_and_process_L1_m8
-#$ -o /nethome/frugt001/galaxy_b_modes/cluster/jobs/logs/download_and_process_L1_m8.out
-#$ -e /nethome/frugt001/galaxy_b_modes/cluster/jobs/logs/download_and_process_L1_m8.err
-#$ -q itf-fat.q
-#$ -l h_rt=72:00:00
-#$ -l h_vmem=200G
-#$ -pe smp 32
-#$ -cwd
-#$ -V
-#$ -m abe
-#$ -M j.s.a.frugte@uu.nl
+#SBATCH --job-name=download_and_process_L1_m8
+#SBATCH --output=/nethome/frugt001/galaxy_b_modes/cluster/jobs/logs/download_and_process_L1_m8.out
+#SBATCH --error=/nethome/frugt001/galaxy_b_modes/cluster/jobs/logs/download_and_process_L1_m8.err
+#SBATCH --time=72:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --cpus-per-task=32
+#SBATCH --mem=200G
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=j.s.a.frugte@uu.nl
 
 set -e
 
-export OMP_NUM_THREADS=$NSLOTS
+export OMP_NUM_THREADS=$SLURM_CPUS_PER_TASK
 
 source /usr/local/miniconda3/etc/profile.d/conda.sh
 conda activate b-modes

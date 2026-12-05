@@ -28,7 +28,12 @@ FIELDS_SOAP_TENSOR = {
     "stellar_inertia_tensor_reduced": "proj_tensors_red",
     "stellar_inertia_tensor_reduced_noniterative": "proj_tensors_red_nonit",
 }
-ALL_FIELDS = list(FIELDS_SOAP_TENSOR.values()) + list(FIELDS_SOAP.values()) + list(FIELDS_LIGHTCONE.values())
+# same tensors projected but normalized by the 3D trace, i.e. 2 * ((g_xx - g_yy) / 2, g_xy) of g = I / Tr(I) - 1/3 as in the box
+FIELDS_SOAP_TENSOR_3D_TRACE = {
+    "stellar_inertia_tensor": "proj_tensors_3d_trace",
+}
+ALL_FIELDS = (list(FIELDS_SOAP_TENSOR.values()) + list(FIELDS_SOAP_TENSOR_3D_TRACE.values())
+              + list(FIELDS_SOAP.values()) + list(FIELDS_LIGHTCONE.values()))
 
 
 def compute_projection_geometry(halo_coords, origin=np.array([0, 0, 0])):
@@ -59,7 +64,7 @@ def compute_projection_geometry(halo_coords, origin=np.array([0, 0, 0])):
     return projection_matrix_transposed, geom_bad
 
 
-def project_tensors_given_geometry(tensors, projection_matrix_transposed, geom_bad):
+def project_tensors_given_geometry(tensors, projection_matrix_transposed, geom_bad, use_3D_trace=False):
     """The part of project_tensors that depends on the tensors themselves,
     given geometry already computed by compute_projection_geometry."""
     # tensors: (ngal, 6) packed symmetric inertia tensors
@@ -85,7 +90,7 @@ def project_tensors_given_geometry(tensors, projection_matrix_transposed, geom_b
     # TO LINEAR ORDER: e_1 = 2 * gamma_1 / (1 - 2 * kappa), e_2 = 2 * gamma_2 / (1 - 2 * kappa)
     # i.e. ellipticity equals twice the reduced shear
     # (this is for a spherical galaxy)
-    T = Q[:, 0, 0] + Q[:, 1, 1]
+    T = Q[:, 0, 0] + Q[:, 1, 1] if not use_3D_trace else Ixx + Iyy + Izz
     with np.errstate(invalid="ignore", divide="ignore"):
         e_1 = (Q[:, 0, 0] - Q[:, 1, 1]) / T
         e_2 = 2 * Q[:, 0, 1] / T
@@ -95,10 +100,10 @@ def project_tensors_given_geometry(tensors, projection_matrix_transposed, geom_b
     return out
 
 
-def project_tensors(tensors, halo_coords, origin=np.array([0, 0, 0])):
+def project_tensors(tensors, halo_coords, origin=np.array([0, 0, 0]), use_3D_trace=False):
     # tensors: (ngal, 6) packed symmetric inertia tensors; halo_coords: (ngal, 3)
     projection_matrix_transposed, geom_bad = compute_projection_geometry(halo_coords, origin)
-    return project_tensors_given_geometry(tensors, projection_matrix_transposed, geom_bad)
+    return project_tensors_given_geometry(tensors, projection_matrix_transposed, geom_bad, use_3D_trace=use_3D_trace)
 
 
 def resolve_shell(filepaths: FilePaths, i: int, min_num_particles: int, batch_size: int = 20_000_000):
@@ -171,6 +176,9 @@ def resolve_shell(filepaths: FilePaths, i: int, min_num_particles: int, batch_si
                     tensors_for_lightcone_keep = soap_data[key][uniq][inv]
                     zero_tensor_counts[value] += int(np.sum(np.all(tensors_for_lightcone_keep == 0, axis=1)))
                     out_fields[value].append(project_tensors(tensors_for_lightcone_keep, coords_keep))
+                    if key in FIELDS_SOAP_TENSOR_3D_TRACE:
+                        out_fields[FIELDS_SOAP_TENSOR_3D_TRACE[key]].append(
+                            project_tensors(tensors_for_lightcone_keep, coords_keep, use_3D_trace=True))
 
                 for key, value in FIELDS_SOAP.items():
                     out_fields[value].append(soap_data[key][uniq][inv])
