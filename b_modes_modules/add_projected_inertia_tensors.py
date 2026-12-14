@@ -85,7 +85,8 @@ def project_tensors_given_geometry(tensors, projection_matrix_transposed, geom_b
     # sentinel = unresolved subhalo; geom_bad = object on the pole axis, e_phi undefined
     bad = np.all(tensors == 0, axis=1) | geom_bad
 
-    Q = projection_matrix_transposed @ S @ projection_matrix_transposed.transpose(0, 2, 1)         # (ngal, 2, 2) projected tensors
+    # einsum instead of @: stacked 3x3 matmuls make one BLAS call per galaxy, which is slow under threads
+    Q = np.einsum("gai,gij,gbj->gab", projection_matrix_transposed, S, projection_matrix_transposed)  # (ngal, 2, 2) projected tensors
 
     # TO LINEAR ORDER: e_1 = 2 * gamma_1 / (1 - 2 * kappa), e_2 = 2 * gamma_2 / (1 - 2 * kappa)
     # i.e. ellipticity equals twice the reduced shear

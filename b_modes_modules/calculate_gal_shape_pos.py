@@ -48,6 +48,13 @@ def new_shape(shapes_old, psi_ij):
     out[:, 1] = 2.0 * Q_lensed[:, 0, 1] / T
     return out
 
+def trace_ratio_2d_3d(tensors, pos):
+    n = pos / np.linalg.norm(pos, axis=1)[:, np.newaxis]
+    Ixx, Iyy, Izz, Ixy, Ixz, Iyz = np.asarray(tensors, dtype=float).T
+    I_nn = (Ixx * n[:, 0]**2 + Iyy * n[:, 1]**2 + Izz * n[:, 2]**2
+            + 2 * (Ixy * n[:, 0] * n[:, 1] + Ixz * n[:, 0] * n[:, 2] + Iyz * n[:, 1] * n[:, 2]))
+    return 1 - I_nn / (Ixx + Iyy + Izz)
+
 def get_gal_shape_pos(psi_ij, delta_angle, tracer: Tracer, lens_spec: LensSpec):
     with h5py.File(tracer.filepaths.SHELLS_RESOLVED, "r") as f:
         pos_old = f["halo_coords"][:]
@@ -55,11 +62,13 @@ def get_gal_shape_pos(psi_ij, delta_angle, tracer: Tracer, lens_spec: LensSpec):
             shapes_old = f[lens_spec.shape_type][:]
         elif tracer.IA == "off":
             shapes_old = np.zeros((len(pos_old), 2))   # perfectly circular: pure lensing signal, no IA
+        t = trace_ratio_2d_3d(f["inertia_tensor_3d"][:], pos_old)[:, np.newaxis] if lens_spec.shape_type == "proj_tensors_3d_trace" else 1.0
 
     radius_old = np.linalg.norm(pos_old, axis=1)
     theta_old, phi_old = hp.vec2ang(pos_old)
 
-    shapes_new = new_shape(shapes_old, psi_ij)
+    # new_shape works on 2D-trace normalised shapes; 3D-trace shapes are those times t = Tr(Q_2D) / Tr(I_3D)
+    shapes_new = new_shape(shapes_old / t, psi_ij) * t
     pos_new = new_coords(theta_old, phi_old, radius_old, delta_angle)
 
     return shapes_new, pos_new

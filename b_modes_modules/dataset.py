@@ -2,6 +2,7 @@ from dataclasses import dataclass, field, replace
 from typing import Literal
 import numpy as np
 import h5py
+import healpy as hp
 
 
 from b_modes_modules.cls_spec import ClSpec, Tracer, Mask
@@ -15,6 +16,7 @@ class DataSet:
     field_type: Literal["shape", "density"] = "shape"
     bin_num: int = -1
     mask: Mask = Mask() # include explicit mask. this is implicitely included in case of shape measurements but in case of density measurement we need to include explicit mask
+    _pix_count: dict = field(default_factory=dict, repr=False, compare=False) # nside -> (pix, count) of all galaxies, see pix_count
 
     def convert_to_list(self):
         self.zs = list(self.zs)
@@ -23,10 +25,21 @@ class DataSet:
             self.shape = list(self.shape)
 
     def convert_to_array(self):
+        if isinstance(self.zs, np.ndarray):
+            return
         self.zs = np.concatenate(self.zs)
         self.pos = np.concatenate(self.pos, axis=0)
         if self.field_type == "shape":
             self.shape = np.concatenate(self.shape, axis=0)
+
+    def pix_count(self, nside: int):
+        """Pixel of every galaxy (unmasked) and the resulting count map, cached per
+        nside so a dataset reused for many masks (e.g. jackknife) only does this once."""
+        if nside not in self._pix_count:
+            self.convert_to_array()
+            pix = hp.vec2pix(nside, self.pos[:, 0], self.pos[:, 1], self.pos[:, 2])
+            self._pix_count[nside] = pix, np.bincount(pix, minlength=hp.nside2npix(nside))
+        return self._pix_count[nside]
 
 def get_binned_zs(cls_spec: ClSpec, which: Literal[1, 2]) -> np.ndarray:
     """Redshifts (with scatter applied) of galaxies selected by tracer `which`'s bin(s)."""
@@ -91,5 +104,5 @@ def get_dataset(tracer: Tracer, cls_spec: ClSpec) -> tuple[DataSet, np.ndarray]:
 def get_datasets(cls_spec: ClSpec) -> tuple[DataSet, DataSet, ClSpec]:
     dataset1, z_bins = get_dataset(cls_spec.tracer_1, cls_spec)
     cls_spec = replace(cls_spec, z_bin_edges=tuple(z_bins))
-    dataset2, _ = get_dataset(cls_spec.tracer_2, cls_spec)
+    dataset2 = dataset1 if cls_spec.tracer_2 == cls_spec.tracer_1 else get_dataset(cls_spec.tracer_2, cls_spec)[0]
     return dataset1, dataset2, cls_spec

@@ -11,4 +11,5 @@ class LensSpec:
 
     @property
     def tag(self) -> str:
-        return f"lens{self.lens_order}_ns{self.nside_output}_lmax{self.lmax_cut}"
+        shape = "" if self.shape_type == "proj_tensors" else f"_{self.shape_type}"
+        return f"lens{self.lens_order}_ns{self.nside_output}_lmax{self.lmax_cut}{shape}"

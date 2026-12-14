@@ -65,7 +65,7 @@ class Mask:
 
     def in_mask(self, locs: np.ndarray[float]) -> np.ndarray[bool]:
         if self.kind == "none":
-            return np.array([True for _ in range(len(locs))])
+            return np.ones(len(locs), dtype=bool)
         if self.kind == "special":
             return self._in_special_mask(locs)
         if self.kind == "random":
@@ -77,7 +77,7 @@ class ClSpec:
     tracer_1: Tracer
     tracer_2: Tracer
     mask: Mask = field(default_factory=Mask)
-    num_z_bins: int = 6
+    num_z_bins: int | tuple[float, ...] = 6 # int: that many bins with equal galaxy counts, sequence: the bin edges themselves (in observed z)
     nside: int = 512
     nlb: int = 32
     lens: LensSpec = field(default_factory=LensSpec)
@@ -87,6 +87,10 @@ class ClSpec:
 
     sigma_z: float = 0.05
     subtract_noise: bool = True
+
+    def __post_init__(self):
+        if not isinstance(self.num_z_bins, int):
+            object.__setattr__(self, "num_z_bins", tuple(float(z) for z in self.num_z_bins))
 
     @property
     def lmax(self) -> int:
@@ -128,6 +132,8 @@ class ClSpec:
         return zs_convolved
 
     def compute_bin_edges(self, zs: np.ndarray) -> np.ndarray:
+        if not isinstance(self.num_z_bins, int):
+            return np.array(self.num_z_bins)
         quantiles = np.linspace(0.0, 1.0, self.num_z_bins + 1)
         edges = np.quantile(zs, quantiles)
         edges[0] = np.nextafter(zs.min(), -np.inf)
